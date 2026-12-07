@@ -2,8 +2,10 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, Sparkles } from 'lucide-react';
 import { cn } from '@/utils/helpers';
+import { useRoleAccent } from '@/hooks/useRoleAccent';
 
 export function PageHeader({ title, subtitle, breadcrumbs = [], actions, demoBadge = false, className }) {
+  const accent = useRoleAccent();
   return (
     <div className={cn('mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between', className)}>
       <div className="min-w-0">
@@ -18,12 +20,12 @@ export function PageHeader({ title, subtitle, breadcrumbs = [], actions, demoBad
                 {bc.to ? (
                   <Link
                     to={bc.to}
-                    className="rounded-full px-0.5 hover:text-violet-600 dark:hover:text-violet-300 transition-colors"
+                    className={`rounded-full px-0.5 ${accent.textHover} transition-colors`}
                   >
                     {bc.label}
                   </Link>
                 ) : (
-                  <span className="text-violet-700 dark:text-violet-300 font-semibold">{bc.label}</span>
+                  <span className={`${accent.text} font-semibold`}>{bc.label}</span>
                 )}
               </React.Fragment>
             ))}
@@ -32,13 +34,13 @@ export function PageHeader({ title, subtitle, breadcrumbs = [], actions, demoBad
         <div className="flex flex-wrap items-center gap-3">
           <span
             aria-hidden="true"
-            className="h-9 w-1.5 rounded-full bg-gradient-to-b from-fuchsia-500 via-violet-500 to-cyan-400 shadow-glow-violet"
+            className={`h-9 w-1.5 rounded-full bg-gradient-to-b ${accent.bar}`}
           />
           <h1 className="font-display text-[1.6rem] sm:text-[1.85rem] leading-tight font-extrabold tracking-tight text-slate-900 dark:text-white">
             {title}
           </h1>
           {demoBadge && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-violet-200 dark:border-violet-400/30 bg-gradient-to-r from-violet-50 to-cyan-50 dark:from-violet-500/15 dark:to-cyan-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-violet-700 dark:text-violet-300">
+            <span className={`inline-flex items-center gap-1 rounded-full border ${accent.border} bg-gradient-to-r ${accent.gradientSoft} px-2.5 py-0.5 text-[11px] font-semibold ${accent.text}`}>
               <Sparkles className="h-3 w-3" />
               Interactive
             </span>

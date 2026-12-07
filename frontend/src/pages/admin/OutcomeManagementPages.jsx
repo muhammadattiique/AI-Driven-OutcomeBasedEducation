@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Plus, Edit3, Trash2, Network, Table, Link2, Target, Gauge, AlertTriangle, Sparkles, Check, X } from 'lucide-react';
 import { adminService } from '@/services/admin/adminService';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -51,7 +51,7 @@ export function AdminClosPage() {
     { key: 'courseCode', header: 'Course', sortable: true, render: (r) => <span className="font-semibold text-indigo-600 dark:text-indigo-400">{r.courseCode}</span> },
     { key: 'code', header: 'CLO', sortable: true, render: (r) => <span className="font-semibold">{r.code}</span> },
     { key: 'description', header: 'Statement', cellClassName: 'max-w-md' },
-    { key: 'bloomLevel', header: "Bloom's Level", render: (r) => <StatusBadge label={`${r.bloomLevel} • ${r.bloomName}`} variant="indigo" /> },
+    { key: 'bloomLevel', header: "Bloom's Level", render: (r) => <StatusBadge label={`${r.bloomLevel} â€¢ ${r.bloomName}`} variant="indigo" /> },
     { key: 'attainment', header: 'Attainment', sortable: true, render: (r) => { const m = getAttainmentMeta(r.attainment); return <StatusBadge label={`${r.attainment}% (${m.label})`} variant={m.variant} />; } },
     {
       key: 'actions',
@@ -102,7 +102,7 @@ export function AdminClosPage() {
               <label className="block text-xs font-semibold mb-1">Bloom Level</label>
               <select className="saas-select" value={form.bloomLevel} onChange={(e) => setForm({ ...form, bloomLevel: e.target.value })}>
                 {BLOOMS_LEVELS.map((b) => (
-                  <option key={b.level} value={b.level}>{b.level} — {b.name}</option>
+                  <option key={b.level} value={b.level}>{b.level} â€” {b.name}</option>
                 ))}
               </select>
             </div>
@@ -229,7 +229,7 @@ export function AdminMappingsPage() {
   const [plos, setPlos] = useState([]);
   const [mappings, setMappings] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [view, setView] = useState(() => (supportsWebGL ? 'graph' : 'matrix'));
+  const [view, setView] = useState(() => (supportsWebGL() ? 'graph' : 'matrix'));
   const [selection, setSelection] = useState(null);
   const [showGaps, setShowGaps] = useState(true);
   const [drafts, setDrafts] = useState([]);
@@ -262,7 +262,7 @@ export function AdminMappingsPage() {
     });
     const updated = await adminService.getMappings();
     setMappings(updated);
-    toast.info('Mapping Updated', `${clo.courseCode} ${clo.code} → ${ploCode} set to ${nextWeight === 0 ? 'Unmapped' : `Level ${nextWeight}`}`);
+    toast.info('Mapping Updated', `${clo.courseCode} ${clo.code} â†’ ${ploCode} set to ${nextWeight === 0 ? 'Unmapped' : `Level ${nextWeight}`}`);
   };
 
   if (loading) return <LoadingSkeleton rows={5} />;
@@ -333,7 +333,7 @@ export function AdminMappingsPage() {
     const updated = await adminService.getMappings();
     setMappings(updated);
     setDrafts([]);
-    toast.success('Suggested links applied', `${count} CLO → PLO alignment(s) saved.`);
+    toast.success('Suggested links applied', `${count} CLO â†’ PLO alignment(s) saved.`);
   };
 
   const mappedCloIds = new Set(mappings.map((mapping) => mapping.cloId));
@@ -420,28 +420,28 @@ export function AdminMappingsPage() {
         <StatCard
           title="Curriculum Coverage"
           value={`${hasDrafts ? projectedCoverage : coverage}%`}
-          subtitle={hasDrafts ? `Preview · was ${coverage}%` : `${mappedCloIds.size} of ${clos.length} CLOs mapped`}
+          subtitle={hasDrafts ? `Preview Â· was ${coverage}%` : `${mappedCloIds.size} of ${clos.length} CLOs mapped`}
           icon={Network}
           accent={hasDrafts ? 'amber' : coverage >= 80 ? 'emerald' : coverage >= 50 ? 'indigo' : 'amber'}
         />
         <StatCard
           title="Active Links"
           value={hasDrafts ? effectiveMappings.length : mappings.length}
-          subtitle={hasDrafts ? `Preview · ${effectiveMappings.length - mappings.length} added` : 'CLO → PLO alignments'}
+          subtitle={hasDrafts ? `Preview Â· ${effectiveMappings.length - mappings.length} added` : 'CLO â†’ PLO alignments'}
           icon={Link2}
           accent={hasDrafts ? 'amber' : 'blue'}
         />
         <StatCard
           title="PLOs Covered"
           value={`${hasDrafts ? projectedPloCodes.size : mappedPloCodes.size}/${plos.length}`}
-          subtitle={hasDrafts ? `Preview · was ${mappedPloCodes.size}/${plos.length}` : 'Program outcomes fed by courses'}
+          subtitle={hasDrafts ? `Preview Â· was ${mappedPloCodes.size}/${plos.length}` : 'Program outcomes fed by courses'}
           icon={Target}
           accent={hasDrafts ? 'amber' : mappedPloCodes.size === plos.length ? 'emerald' : 'amber'}
         />
         <StatCard
           title="Avg Link Strength"
           value={`${(hasDrafts ? projectedAvgWeight : averageWeight).toFixed(1)}/3`}
-          subtitle={hasDrafts ? `Preview · was ${averageWeight.toFixed(1)}/3` : 'Depth of curriculum alignment'}
+          subtitle={hasDrafts ? `Preview Â· was ${averageWeight.toFixed(1)}/3` : 'Depth of curriculum alignment'}
           icon={Gauge}
           accent={hasDrafts ? 'amber' : 'indigo'}
         />
@@ -455,12 +455,12 @@ export function AdminMappingsPage() {
             </span>
             <div>
               <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                What-if preview · {drafts.length} suggested link{drafts.length === 1 ? '' : 's'}
+                What-if preview Â· {drafts.length} suggested link{drafts.length === 1 ? '' : 's'}
               </p>
               <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
-                Coverage <strong>{coverage}% → {projectedCoverage}%</strong> · PLOs{' '}
-                <strong>{mappedPloCodes.size}/{plos.length} → {projectedPloCodes.size}/{plos.length}</strong> · Avg
-                strength <strong>{averageWeight.toFixed(1)} → {projectedAvgWeight.toFixed(1)}</strong>
+                Coverage <strong>{coverage}% â†’ {projectedCoverage}%</strong> Â· PLOs{' '}
+                <strong>{mappedPloCodes.size}/{plos.length} â†’ {projectedPloCodes.size}/{plos.length}</strong> Â· Avg
+                strength <strong>{averageWeight.toFixed(1)} â†’ {projectedAvgWeight.toFixed(1)}</strong>
               </p>
             </div>
           </div>
@@ -495,7 +495,7 @@ export function AdminMappingsPage() {
                   {mappings.length} active links across {clos.length} CLOs and {plos.length} PLOs
                   {gapPlos.length > 0 && (
                     <span className="ml-1 font-medium text-amber-600 dark:text-amber-400">
-                      · {gapPlos.length} gap{gapPlos.length === 1 ? '' : 's'}
+                      Â· {gapPlos.length} gap{gapPlos.length === 1 ? '' : 's'}
                     </span>
                   )}
                 </p>
@@ -572,16 +572,16 @@ export function AdminMappingsPage() {
                   <div>
                     <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Selected CLO</span>
                     <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                      {selectedClo.courseCode} · {selectedClo.code}
+                      {selectedClo.courseCode} Â· {selectedClo.code}
                     </h3>
                     <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
                       {selectedClo.description}
                     </p>
                   </div>
-                  <StatusBadge label={`${selectedClo.bloomLevel} • ${selectedClo.bloomName}`} variant="indigo" />
+                  <StatusBadge label={`${selectedClo.bloomLevel} â€¢ ${selectedClo.bloomName}`} variant="indigo" />
                 </div>
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                  Mapping weights — click to cycle
+                  Mapping weights â€” click to cycle
                 </p>
                 <div className="space-y-1.5">
                   {plos.map((plo) => {
@@ -604,7 +604,7 @@ export function AdminMappingsPage() {
                             badgeStyle(weight)
                           )}
                         >
-                          {weight === 0 ? '—' : weight}
+                          {weight === 0 ? 'â€”' : weight}
                         </button>
                       </div>
                     );
@@ -627,15 +627,15 @@ export function AdminMappingsPage() {
                       >
                         <div className="flex items-center justify-between gap-2">
                           <p className="text-[11px] font-bold text-slate-800 dark:text-slate-100">{assessment.title}</p>
-                          <StatusBadge label={`${assessment.type} · ${assessment.status}`} variant="info" />
+                          <StatusBadge label={`${assessment.type} Â· ${assessment.status}`} variant="info" />
                         </div>
                         <p className="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
-                          {assessment.weightage}% weightage · {assessment.totalMarks}/{assessment.totalMarks} marks
+                          {assessment.weightage}% weightage Â· {assessment.totalMarks}/{assessment.totalMarks} marks
                         </p>
                         <div className="mt-1 space-y-0.5">
                           {assessment.questions.map((question) => (
                             <p key={question.id} className="text-[10px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                              • {question.text} <span className="font-semibold text-indigo-600 dark:text-indigo-400">→ {question.clo}</span>
+                              â€¢ {question.text} <span className="font-semibold text-indigo-600 dark:text-indigo-400">â†’ {question.clo}</span>
                             </p>
                           ))}
                         </div>
@@ -656,7 +656,7 @@ export function AdminMappingsPage() {
                   <div>
                     <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Selected PLO</span>
                     <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                      {selectedPlo.code} · {selectedPlo.title}
+                      {selectedPlo.code} Â· {selectedPlo.title}
                     </h3>
                     <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
                       {selectedPlo.description}
@@ -684,7 +684,7 @@ export function AdminMappingsPage() {
                           <div className="min-w-0">
                             <p className="text-[11px] font-bold text-slate-800 dark:text-slate-100">{clo.code}</p>
                             <p className="truncate text-[10px] text-slate-500 dark:text-slate-400">
-                              {clo.courseCode} · {clo.bloomLevel}
+                              {clo.courseCode} Â· {clo.bloomLevel}
                             </p>
                           </div>
                           <span
@@ -700,7 +700,7 @@ export function AdminMappingsPage() {
                     })}
                   {mappings.filter((mapping) => mapping.ploCode === selectedPlo.code).length === 0 && (
                     <p className="rounded-lg border border-dashed border-amber-300/80 bg-amber-50/60 px-3 py-3 text-center text-[11px] text-amber-700 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-300">
-                      No CLOs mapped yet — use the gap analysis below to preview suggested links.
+                      No CLOs mapped yet â€” use the gap analysis below to preview suggested links.
                     </p>
                   )}
                 </div>
@@ -789,7 +789,7 @@ export function AdminMappingsPage() {
                 <tr key={clo.id}>
                   <td className="px-4 py-3">
                     <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
-                      {clo.courseCode} • {clo.code} ({clo.bloomLevel})
+                      {clo.courseCode} â€¢ {clo.code} ({clo.bloomLevel})
                     </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs truncate">{clo.description}</p>
                   </td>
@@ -806,7 +806,7 @@ export function AdminMappingsPage() {
                             badgeStyle(w)
                           )}
                         >
-                          {w === 0 ? '—' : w}
+                          {w === 0 ? 'â€”' : w}
                         </button>
                       </td>
                     );
@@ -820,3 +820,4 @@ export function AdminMappingsPage() {
     </div>
   );
 }
+

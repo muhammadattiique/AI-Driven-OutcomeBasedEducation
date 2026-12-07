@@ -116,10 +116,10 @@ export function DataTable({
                   key={row.id || row.regNo || idx}
                   onClick={() => onRowClick?.(row)}
                   className={cn(
-                    'text-sm text-slate-700 dark:text-slate-200 transition-colors',
+                    'group/row text-sm text-slate-700 dark:text-slate-200 transition-all duration-200',
                     onRowClick
-                      ? 'cursor-pointer hover:bg-violet-50/50 dark:hover:bg-violet-500/[0.07]'
-                      : 'hover:bg-slate-50/80 dark:hover:bg-white/[0.03]'
+                      ? 'cursor-pointer hover:bg-violet-50/70 dark:hover:bg-violet-500/[0.08] hover:shadow-[inset_3px_0_0_#7c3aed]'
+                      : 'hover:bg-slate-50/90 dark:hover:bg-white/[0.04] hover:shadow-[inset_3px_0_0_#06b6d4]'
                   )}
                 >
                   {columns.map((col) => (

@@ -1,38 +1,33 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import {
   ResponsiveContainer,
   RadarChart,
   PolarGrid,
   PolarAngleAxis,
   PolarRadiusAxis,
-  Radar as RechartsRadar,
+  Radar,
   Tooltip,
-  Legend,
   LineChart,
   Line,
   XAxis,
   YAxis,
   CartesianGrid,
+  Legend,
 } from 'recharts';
-import { Award, Gauge, Orbit, Pause, Play, Radar, Target, TrendingDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { BookOpen, BarChart3, Target, Award, Info, ChevronLeft, ChevronRight, Gauge, Layers3, Orbit, Pause, Play, Radar as RadarIcon, TrendingDown } from 'lucide-react';
 import { studentService } from '@/services/student/studentService';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { StatCard } from '@/components/ui/StatCard';
-import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ChartCard, useChartTheme } from '@/components/charts/ChartCard';
-import { LoadingSkeleton } from '@/components/ui/States';
-import { LazyScene3D, supportsWebGL } from '@/components/visuals/LazyScene3D';
+import { StatusBadge } from '@/components/ui/StatusBadge';
+import { LoadingSkeleton, ErrorState, EmptyState } from '@/components/ui/States';
 import { HeroSceneFallback } from '@/components/visuals/HeroSceneFallback';
-import { cn, getAttainmentMeta } from '@/utils/helpers';
+import { LazyScene3D, supportsWebGL } from '@/components/visuals/LazyScene3D';
+import { getAttainmentMeta } from '@/utils/helpers';
+import { cn } from '@/utils/helpers';
 
-const loadConstellationScene =() => import('@/components/visuals/CompetencyConstellationScene');
-
-const TOUR_STEPS = [
-  { title: 'Orbit the competency constellation', text: 'Outcomes orbit your profile core — arc length and node size reflect real attainment.' },
-  { title: 'Follow the benchmark arc', text: 'The arc advances toward the institutional target benchmark; the tick marks the line.' },
-  { title: 'Trace the evidence', text: 'Click any PLO node to focus it and compare attainment against the target.' },
-];
-const TRAJECTORY_LAST_INDEX = 5; // final index of the competency trajectory period list
+const loadCompetencyConstellationScene = () =>
+  import('@/components/visuals/CompetencyConstellationScene');
 
 export function StudentCoursesPage() {
   const [data, setData] = useState(null);
@@ -54,13 +49,17 @@ export function StudentCoursesPage() {
         subtitle={`${data.student.program} • Semester ${data.student.semester}`}
         breadcrumbs={[{ label: 'Student', to: '/student/dashboard' }, { label: 'My Courses' }]}
       />
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {data.enrolledCourses.map((c) => (
-          <div key={c.id} className="saas-card p-5 space-y-3">
-            <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">{c.code} • {c.creditHours}</span>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">{c.title}</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Instructor: {c.instructorName}</p>
-            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{c.description}</p>
+          <div key={c.id} className="saas-card p-5 flex items-start gap-4">
+            <div className="h-10 w-10 rounded-xl bg-indigo-100 dark:bg-indigo-500/15 flex items-center justify-center shrink-0">
+              <BookOpen className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+            </div>
+            <div>
+              <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400">{c.code}</p>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">{c.title}</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{c.instructor} • {c.creditHours} CH</p>
+            </div>
           </div>
         ))}
       </div>
@@ -68,141 +67,150 @@ export function StudentCoursesPage() {
   );
 }
 
-export function StudentPerformancePage() {
-  const [data, setData] = useState(null);
+export function StudentAttainmentPage() {
+  const [tab, setTab] = useState('performance');
+  const [overview, setOverview] = useState(null);
+  const [clos, setClos] = useState([]);
+  const [plos, setPlos] = useState([]);
   const [loading, setLoading] = useState(true);
   const chartTheme = useChartTheme();
 
   useEffect(() => {
-    studentService.getDashboardOverview().then((res) => {
-      setData(res);
-      setLoading(false);
-    });
-  }, []);
-
-  if (loading) return <LoadingSkeleton rows={4} />;
-
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Academic Performance Overview"
-        subtitle="Cumulative GPA and outcome attainment progression across semesters"
-        breadcrumbs={[{ label: 'Student', to: '/student/dashboard' }, { label: 'Performance' }]}
-      />
-      <ChartCard title="Multi-Semester GPA & CLO Progression" subtitle="Historical trendline">
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data.performanceHistory} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke={chartTheme.gridStroke} vertical={false} />
-            <XAxis dataKey="term" tick={{ fill: chartTheme.tickFill, fontSize: 12 }} />
-            <YAxis domain={[50, 100]} tick={{ fill: chartTheme.tickFill, fontSize: 12 }} />
-            <Tooltip contentStyle={chartTheme.tooltipStyle} />
-            <Legend />
-            <Line type="monotone" dataKey="cloAvg" name="CLO Attainment (%)" stroke="#4F46E5" strokeWidth={2.5} dot={{ r: 4 }} />
-          </LineChart>
-        </ResponsiveContainer>
-      </ChartCard>
-    </div>
-  );
-}
-
-export function StudentCloAttainmentPage() {
-  const [clos, setClos] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    studentService.getCloAttainment().then((res) => {
-      setClos(res);
+    Promise.all([
+      studentService.getDashboardOverview(),
+      studentService.getCloAttainment(),
+      studentService.getPloAttainment(),
+    ]).then(([ov, c, p]) => {
+      setOverview(ov);
+      setClos(c);
+      setPlos(p);
       setLoading(false);
     });
   }, []);
 
   if (loading) return <LoadingSkeleton rows={5} />;
 
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Course Learning Outcome (CLO) Attainment"
-        subtitle="Detailed outcome scores, weak CLO alerts, and historical change indicators"
-        breadcrumbs={[{ label: 'Student', to: '/student/dashboard' }, { label: 'CLO Attainment' }]}
-      />
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {clos.map((c) => {
-          const meta = getAttainmentMeta(c.studentScore);
-          return (
-            <div key={c.id} className="saas-card p-5 space-y-3">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
-                    {c.courseCode} • {c.code} ({c.bloomLevel} — {c.bloomName})
-                  </span>
-                  <p className="text-sm font-medium text-slate-800 dark:text-slate-100 mt-1">{c.description}</p>
-                </div>
-                <StatusBadge label={`${c.studentScore}% (${meta.label})`} variant={meta.variant} />
-              </div>
-              <div className="h-2 rounded-full bg-slate-100 dark:bg-[#1B2C4F] overflow-hidden">
-                <div className="h-full rounded-full bg-indigo-600" style={{ width: `${c.studentScore}%` }} />
-              </div>
-              <div className="flex justify-between text-xs text-slate-500">
-                <span>KPI Target: {c.target}%</span>
-                <span>Trend: <strong>{c.trend}</strong></span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-export function StudentPloAttainmentPage() {
-  const [plos, setPlos] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    studentService.getPloAttainment().then((res) => {
-      setPlos(res);
-      setLoading(false);
-    });
-  }, []);
-
-  if (loading) return <LoadingSkeleton rows={5} />;
+  const tabs = [
+    { id: 'performance', label: 'Performance Trend', icon: BarChart3 },
+    { id: 'clos', label: 'CLO Attainment', icon: Target },
+    { id: 'plos', label: 'PLO Attainment', icon: Award },
+  ];
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Program Learning Outcome (PLO) Attainment"
-        subtitle="Your cumulative graduate competency progress across all BS-SE outcomes"
-        breadcrumbs={[{ label: 'Student', to: '/student/dashboard' }, { label: 'PLO Attainment' }]}
+        title="My Attainment"
+        subtitle="Track your performance trend, CLO mastery, and PLO progress in one place"
+        breadcrumbs={[{ label: 'Student', to: '/student/dashboard' }, { label: 'My Attainment' }]}
       />
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {plos.map((p) => {
-          const meta = getAttainmentMeta(p.studentScore);
+
+      <div className="flex flex-wrap gap-2">
+        {tabs.map((t) => {
+          const Icon = t.icon;
+          const active = tab === t.id;
           return (
-            <div key={p.id} className="saas-card p-5 space-y-3">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">{p.code}</span>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">{p.title}</h3>
-                </div>
-                <StatusBadge label={`${p.studentScore}% (${meta.label})`} variant={meta.variant} />
-              </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">{p.description}</p>
-              <div className="h-2 rounded-full bg-slate-100 dark:bg-[#1B2C4F] overflow-hidden">
-                <div className="h-full rounded-full bg-emerald-500" style={{ width: `${p.studentScore}%` }} />
-              </div>
-              <p className="text-[11px] text-slate-400">Benchmark Target: {p.target}%</p>
-            </div>
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setTab(t.id)}
+              className={cn('tab-pill', active ? 'tab-pill-active' : 'tab-pill-idle')}
+            >
+              <Icon className="h-4 w-4" /> {t.label}
+            </button>
           );
         })}
       </div>
+
+      {tab === 'performance' && (
+        <ChartCard title="Multi-Semester GPA & CLO Progression" subtitle="Historical trendline">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={overview.performanceHistory} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke={chartTheme.gridStroke} vertical={false} />
+              <XAxis dataKey="term" tick={{ fill: chartTheme.tickFill, fontSize: 12 }} />
+              <YAxis domain={[50, 100]} tick={{ fill: chartTheme.tickFill, fontSize: 12 }} />
+              <Tooltip contentStyle={chartTheme.tooltipStyle} />
+              <Legend />
+              <Line type="monotone" dataKey="cloAvg" name="CLO Attainment (%)" stroke="#4F46E5" strokeWidth={2.5} dot={{ r: 4 }} />
+            </LineChart>
+          </ResponsiveContainer>
+        </ChartCard>
+      )}
+
+      {tab === 'clos' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {clos.map((c) => {
+            const meta = getAttainmentMeta(c.studentScore);
+            return (
+              <div key={c.id} className="saas-card p-5 space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                      {c.courseCode} • {c.code} ({c.bloomLevel} - {c.bloomName})
+                    </span>
+                    <p className="text-sm font-medium text-slate-800 dark:text-slate-100 mt-1">{c.description}</p>
+                  </div>
+                  <StatusBadge label={`${c.studentScore}% (${meta.label})`} variant={meta.variant} />
+                </div>
+                <div className="h-2 rounded-full bg-slate-100 dark:bg-[#1B2C4F] overflow-hidden">
+                  <div className="h-full rounded-full bg-indigo-600" style={{ width: `${c.studentScore}%` }} />
+                </div>
+                <div className="flex justify-between text-xs text-slate-500">
+                  <span>KPI Target: {c.target}%</span>
+                  <span>Trend: <strong>{c.trend}</strong></span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {tab === 'plos' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {plos.map((p) => {
+            const meta = getAttainmentMeta(p.studentScore);
+            return (
+              <div key={p.id} className="saas-card p-5 space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">{p.code}</span>
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">{p.title}</h3>
+                  </div>
+                  <StatusBadge label={`${p.studentScore}% (${meta.label})`} variant={meta.variant} />
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{p.description}</p>
+                <div className="h-2 rounded-full bg-slate-100 dark:bg-[#1B2C4F] overflow-hidden">
+                  <div className="h-full rounded-full bg-emerald-500" style={{ width: `${p.studentScore}%` }} />
+                </div>
+                <p className="text-[11px] text-slate-400">Benchmark Target: {p.target}%</p>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
+const TOUR_STEPS = [
+  {
+    title: 'Explore your competency radar',
+    text: () => 'This 3D radar shows your PLO attainment. Each point represents a Program Learning Outcome and its current level.',
+  },
+  {
+    title: 'Select a PLO node',
+    text: () => 'Click any node to inspect the selected PLO, see its attainment, and understand where to focus.',
+  },
+  {
+    title: 'Track growth over time',
+    text: () => 'Use Play trajectory to see semester-by-semester progress and compare your current standing with the target.',
+  },
+];
+
+const TRAJECTORY_LAST_INDEX = 5;
 
 export function CompetencyRadarPage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [view, setView] = useState(() => (supportsWebGL ? '3d' : '2d'));
+  const [view, setView] = useState(() => (supportsWebGL() ? '3d' : '2d'));
   const [selected, setSelected] = useState(null);
   const chartTheme = useChartTheme();
   const [tourOpen, setTourOpen] = useState(() => {
@@ -281,7 +289,7 @@ export function CompetencyRadarPage() {
     >
       {[
         { id: '3d', label: '3D', Icon: Orbit },
-        { id: '2d', label: '2D', Icon: Radar },
+        { id: '2d', label: '2D', Icon: RadarIcon },
       ].map(({ id, label, Icon }) => (
         <button
           key={id}
@@ -393,7 +401,7 @@ export function CompetencyRadarPage() {
           {view === '3d' ? (
             <div className="relative h-full w-full overflow-hidden rounded-xl border border-slate-200/70 dark:border-[#24365A] bg-gradient-to-br from-slate-50 via-white to-indigo-50/70 dark:from-[#0C1628] dark:via-[#0F1B31] dark:to-[#101B3A]">
               <LazyScene3D
-                load={loadConstellationScene}
+                load={loadCompetencyConstellationScene}
                 className="h-full w-full"
                 fallback={<HeroSceneFallback />}
                 sceneProps={{
@@ -407,7 +415,7 @@ export function CompetencyRadarPage() {
               />
               <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-2 p-3 text-[10px]">
                 <span className="rounded-full border border-slate-200/80 dark:border-[#24365A] bg-white/85 dark:bg-[#0F192E]/85 backdrop-blur-md px-3 py-1 font-medium text-slate-500 dark:text-slate-300">
-                  Arc = attainment · tick = target · orbit = CLO
+                  Arc = attainment Â· tick = target Â· orbit = CLO
                 </span>
                 <span className="rounded-full border border-slate-200/80 dark:border-[#24365A] bg-white/85 dark:bg-[#0F192E]/85 backdrop-blur-md px-3 py-1 font-medium text-slate-500 dark:text-slate-300">
                   {view === '3d' ? 'Click a node to inspect' : 'Switch to 3D for the orbit view'}
@@ -420,8 +428,8 @@ export function CompetencyRadarPage() {
                 <PolarGrid stroke={chartTheme.gridStroke} />
                 <PolarAngleAxis dataKey="plo" tick={{ fill: chartTheme.tickFill, fontSize: 12 }} />
                 <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fill: chartTheme.tickFill, fontSize: 10 }} />
-                <RechartsRadar name="Your Attainment (%)" dataKey="student" stroke="#4F46E5" fill="#4F46E5" fillOpacity={0.35} />
-                <RechartsRadar name="Target Benchmark (%)" dataKey="target" stroke="#10B981" fill="#10B981" fillOpacity={0.1} />
+                <Radar name="Your Attainment (%)" dataKey="student" stroke="#4F46E5" fill="#4F46E5" fillOpacity={0.35} />
+                <Radar name="Target Benchmark (%)" dataKey="target" stroke="#10B981" fill="#10B981" fillOpacity={0.1} />
                 <Tooltip contentStyle={chartTheme.tooltipStyle} />
                 <Legend />
               </RadarChart>
@@ -437,7 +445,7 @@ export function CompetencyRadarPage() {
                   Selected outcome
                 </span>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  {selectedPlo.plo} · {selectedPlo.title}
+                  {selectedPlo.plo} Â· {selectedPlo.title}
                 </h3>
               </div>
               <StatusBadge label={`${selectedPlo.student}% (${selectedMeta.label})`} variant={selectedMeta.variant} />
@@ -483,7 +491,7 @@ export function CompetencyRadarPage() {
                       type="button"
                       onClick={() => setSelected(item.plo)}
                       aria-pressed={active}
-                      title={`${item.plo} — ${item.student}% vs ${item.target}% target`}
+                      title={`${item.plo} â€” ${item.student}% vs ${item.target}% target`}
                       className={cn(
  'rounded-lg border px-1.5 py-1.5 text-[10px] font-bold transition-colors',
                         active

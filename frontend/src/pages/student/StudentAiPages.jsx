@@ -85,7 +85,8 @@ export function PredictiveAnalyticsPage() {
   );
 }
 
-export function AiRecommendationsPage() {
+export function StudentStudyPlanPage() {
+  const { toast } = useToast();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -96,15 +97,27 @@ export function AiRecommendationsPage() {
     });
   }, []);
 
+  const advanceModule = async (id) => {
+    const updated = await studentService.toggleRemedialProgress(id);
+    setItems(updated);
+    toast.success('Progress Updated', 'Completed next remedial practice unit.');
+  };
+
   if (loading) return <LoadingSkeleton rows={4} />;
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Personalized AI Recommendations"
-        subtitle="Targeted topics, learning gaps, and practice activities generated for your outcomes"
-        breadcrumbs={[{ label: 'Student', to: '/student/dashboard' }, { label: 'AI Recommendations' }]}
+        title="AI Study Plan"
+        subtitle="Personalized recommendations and remedial practice paths based on your weak CLOs"
+        breadcrumbs={[{ label: 'Student', to: '/student/dashboard' }, { label: 'AI Study Plan' }]}
+        actions={
+          <Link to="/student/ai-tutor" className="saas-btn-primary">
+            <Bot className="h-4 w-4" /> Open AI Tutor
+          </Link>
+        }
       />
+
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {items.map((item) => (
           <div key={item.id} className="saas-card p-5 flex flex-col justify-between gap-4">
@@ -118,67 +131,22 @@ export function AiRecommendationsPage() {
               <p className="text-xs text-slate-600 dark:text-slate-300"><strong>Suggested Resource:</strong> {item.resource}</p>
               <p className="text-xs text-slate-500 dark:text-slate-400"><strong>Practice:</strong> {item.practicePrompt}</p>
             </div>
-            <Link to="/student/ai-tutor" className="saas-btn-secondary w-full">
-              <Bot className="h-4 w-4" /> Practice with AI Tutor
-            </Link>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export function RemedialLearningPage() {
-  const { toast } = useToast();
-  const [paths, setPaths] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    studentService.getRemedialLearning().then((res) => {
-      setPaths(res);
-      setLoading(false);
-    });
-  }, []);
-
-  const advanceModule = async (id) => {
-    const updated = await studentService.toggleRemedialProgress(id);
-    setPaths(updated);
-    toast.success('Progress Updated', 'Completed next remedial practice unit.');
-  };
-
-  if (loading) return <LoadingSkeleton rows={4} />;
-
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Remedial Learning Paths"
-        subtitle="Structured revision modules to strengthen borderline CLOs before final exams"
-        breadcrumbs={[{ label: 'Student', to: '/student/dashboard' }, { label: 'Remedial Learning' }]}
-      />
-      <div className="space-y-4">
-        {paths.map((p) => (
-          <div key={p.id} className="saas-card p-5 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">{p.course}</span>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">{p.clo}</h3>
+            <div className="space-y-2">
+              <div className="h-2 rounded-full bg-slate-100 dark:bg-[#1B2C4F] overflow-hidden">
+                <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${item.progress}%` }} />
               </div>
-              <StatusBadge label={`${p.completedModules}/${p.totalModules} Modules • ${p.status}`} variant={p.progress === 100 ? 'success' : 'info'} />
-            </div>
-            <p className="text-xs text-slate-600 dark:text-slate-300">{p.practicePrompt}</p>
-            <div className="h-2 rounded-full bg-slate-100 dark:bg-[#1B2C4F] overflow-hidden">
-              <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${p.progress}%` }} />
-            </div>
-            <div className="flex justify-end">
-              {p.progress < 100 ? (
-                <button type="button" onClick={() => advanceModule(p.id)} className="saas-btn-primary py-2 text-xs">
-                  <Compass className="h-3.5 w-3.5" /> Complete Next Module
-                </button>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                  <CheckCircle2 className="h-4 w-4" /> Path Completed
-                </span>
-              )}
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">{item.completedModules}/{item.totalModules} modules</span>
+                {item.progress < 100 ? (
+                  <button type="button" onClick={() => advanceModule(item.id)} className="saas-btn-secondary py-1.5 text-xs">
+                    <Compass className="h-3.5 w-3.5" /> Next module
+                  </button>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                    <CheckCircle2 className="h-4 w-4" /> Completed
+                  </span>
+                )}
+              </div>
             </div>
           </div>
         ))}

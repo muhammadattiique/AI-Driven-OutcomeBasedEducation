@@ -9,7 +9,7 @@ import { LoadingSkeleton } from '@/components/ui/States';
 import { getRiskMeta } from '@/utils/helpers';
 import { useToast } from '@/context/ToastContext';
 
-export function AdminFacultyPage() {
+export function AdminFacultyPage({ embedded = false }) {
   const [faculty, setFaculty] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(null);
@@ -43,11 +43,13 @@ export function AdminFacultyPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Faculty Directory & Workload"
-        subtitle="Review teaching loads, course assignments, and OBE compliance overview"
-        breadcrumbs={[{ label: 'Admin', to: '/admin/dashboard' }, { label: 'Faculty' }]}
-      />
+      {!embedded && (
+        <PageHeader
+          title="Faculty Directory & Workload"
+          subtitle="Review teaching loads, course assignments, and OBE compliance overview"
+          breadcrumbs={[{ label: 'Admin', to: '/admin/dashboard' }, { label: 'Faculty' }]}
+        />
+      )}
       <DataTable columns={columns} data={faculty} searchPlaceholder="Search faculty by name or department..." />
 
       <Modal open={Boolean(selected)} onClose={() => setSelected(null)} title={selected?.name || 'Faculty Profile'}>
@@ -66,7 +68,7 @@ export function AdminFacultyPage() {
   );
 }
 
-export function AdminStudentsPage() {
+export function AdminStudentsPage({ embedded = false }) {
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [programFilter, setProgramFilter] = useState('All');
@@ -110,11 +112,13 @@ export function AdminStudentsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Student Directory"
-        subtitle="View enrolled students, registration numbers, and OBE academic summaries"
-        breadcrumbs={[{ label: 'Admin', to: '/admin/dashboard' }, { label: 'Students' }]}
-      />
+      {!embedded && (
+        <PageHeader
+          title="Student Directory"
+          subtitle="View enrolled students, registration numbers, and OBE academic summaries"
+          breadcrumbs={[{ label: 'Admin', to: '/admin/dashboard' }, { label: 'Students' }]}
+        />
+      )}
 
       <DataTable
         columns={columns}
@@ -223,6 +227,40 @@ export function AdminSemestersPage() {
           </div>
         </form>
       </Modal>
+    </div>
+  );
+}
+
+export function AdminUsersPage() {
+  const [tab, setTab] = useState('faculty');
+  const tabs = [
+    { id: 'faculty', label: 'Faculty' },
+    { id: 'students', label: 'Students' },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Users"
+        subtitle="Manage faculty and student records from one place"
+        breadcrumbs={[{ label: 'Admin', to: '/admin/dashboard' }, { label: 'Users' }]}
+      />
+
+      <div className="flex flex-wrap gap-2">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setTab(t.id)}
+            className={`tab-pill ${tab === t.id ? 'tab-pill-active' : 'tab-pill-idle'}`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'faculty' && <AdminFacultyPage embedded />}
+      {tab === 'students' && <AdminStudentsPage embedded />}
     </div>
   );
 }

@@ -30,6 +30,8 @@ export function useChartTheme() {
   return {
     gridStroke: isDark ? '#223258' : '#E7E3F5',
     tickFill: isDark ? '#94A3B8' : '#646B81',
+    cursorFill: isDark ? 'rgba(148, 163, 184, 0.08)' : 'rgba(124, 58, 237, 0.06)',
+    legendStyle: { fontSize: '12px', color: isDark ? '#CBD5E1' : '#475569' },
     tooltipStyle: {
       backgroundColor: isDark ? '#15223F' : '#FFFFFF',
       borderColor: isDark ? '#2E4370' : '#E5E1F2',
@@ -48,10 +50,14 @@ export function useChartTheme() {
 export function ChartCard({ title, subtitle, action, children, height = 'h-72', className, ariaDescription, accent = 'violet' }) {
   const accentBar = {
     violet: 'from-fuchsia-500 via-violet-500 to-indigo-500',
+    indigo: 'from-violet-500 via-indigo-500 to-blue-500',
+    blue: 'from-blue-500 via-sky-500 to-cyan-500',
     cyan: 'from-cyan-400 via-sky-500 to-blue-500',
+    teal: 'from-teal-400 via-cyan-500 to-emerald-500',
     emerald: 'from-emerald-400 via-teal-500 to-cyan-500',
     amber: 'from-amber-400 via-orange-500 to-rose-500',
     rose: 'from-rose-500 via-fuchsia-500 to-violet-500',
+    navy: 'from-slate-600 via-slate-800 to-slate-900',
   }[accent] || 'from-fuchsia-500 via-violet-500 to-indigo-500';
 
   return (

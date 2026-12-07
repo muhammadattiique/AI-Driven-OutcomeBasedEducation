@@ -8,7 +8,7 @@ import { Modal } from '@/components/ui/Modal';
 import { LoadingSkeleton } from '@/components/ui/States';
 import { useToast } from '@/context/ToastContext';
 
-export function NceacAccreditationPage() {
+export function NceacAccreditationPage({ embedded = false }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -23,11 +23,13 @@ export function NceacAccreditationPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="NCEAC Accreditation Workspace"
-        subtitle="Track criterion readiness, evidence completeness, and missing SAR artifacts"
-        breadcrumbs={[{ label: 'Admin', to: '/admin/dashboard' }, { label: 'NCEAC Accreditation' }]}
-      />
+      {!embedded && (
+        <PageHeader
+          title="NCEAC Accreditation Workspace"
+          subtitle="Track criterion readiness, evidence completeness, and missing SAR artifacts"
+          breadcrumbs={[{ label: 'Admin', to: '/admin/dashboard' }, { label: 'NCEAC Accreditation' }]}
+        />
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {data.criteria.map((c) => (
@@ -72,7 +74,7 @@ export function NceacAccreditationPage() {
   );
 }
 
-export function SarReportsPage() {
+export function SarReportsPage({ embedded = false }) {
   const { toast } = useToast();
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -95,17 +97,27 @@ export function SarReportsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Self-Assessment Reports (SAR)"
-        subtitle="Compile and preview NCEAC SAR documentation and historical review cycles"
-        breadcrumbs={[{ label: 'Admin', to: '/admin/dashboard' }, { label: 'SAR Reports' }]}
-        actions={
+      {!embedded && (
+        <PageHeader
+          title="Self-Assessment Reports (SAR)"
+          subtitle="Compile and preview NCEAC SAR documentation and historical review cycles"
+          breadcrumbs={[{ label: 'Admin', to: '/admin/dashboard' }, { label: 'SAR Reports' }]}
+          actions={
+            <button type="button" onClick={handleGenerate} className="saas-btn-primary">
+              <FileText className="h-4 w-4" />
+              Generate SAR Preview
+            </button>
+          }
+        />
+      )}
+      {embedded && (
+        <div className="flex justify-end">
           <button type="button" onClick={handleGenerate} className="saas-btn-primary">
             <FileText className="h-4 w-4" />
             Generate SAR Preview
           </button>
-        }
-      />
+        </div>
+      )}
 
       <div className="space-y-3">
         {reports.map((rep) => (
@@ -150,7 +162,7 @@ export function SarReportsPage() {
   );
 }
 
-export function CqiDocumentationPage() {
+export function CqiDocumentationPage({ embedded = false }) {
   const { toast } = useToast();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -176,17 +188,27 @@ export function CqiDocumentationPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Continuous Quality Improvement (CQI)"
-        subtitle="Document outcome gaps, responsible faculty owners, target dates, and completion progress"
-        breadcrumbs={[{ label: 'Admin', to: '/admin/dashboard' }, { label: 'CQI Documentation' }]}
-        actions={
+      {!embedded && (
+        <PageHeader
+          title="Continuous Quality Improvement (CQI)"
+          subtitle="Document outcome gaps, responsible faculty owners, target dates, and completion progress"
+          breadcrumbs={[{ label: 'Admin', to: '/admin/dashboard' }, { label: 'CQI Documentation' }]}
+          actions={
+            <button type="button" onClick={() => setModalOpen(true)} className="saas-btn-primary">
+              <Plus className="h-4 w-4" />
+              New CQI Objective
+            </button>
+          }
+        />
+      )}
+      {embedded && (
+        <div className="flex justify-end">
           <button type="button" onClick={() => setModalOpen(true)} className="saas-btn-primary">
             <Plus className="h-4 w-4" />
             New CQI Objective
           </button>
-        }
-      />
+        </div>
+      )}
 
       <div className="space-y-4">
         {items.map((item) => (
@@ -235,6 +257,42 @@ export function CqiDocumentationPage() {
           </div>
         </form>
       </Modal>
+    </div>
+  );
+}
+
+export function AccreditationReportsPage() {
+  const [tab, setTab] = useState('accreditation');
+  const tabs = [
+    { id: 'accreditation', label: 'NCEAC Accreditation' },
+    { id: 'sar', label: 'SAR Reports' },
+    { id: 'cqi', label: 'CQI Documentation' },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Accreditation & Reports"
+        subtitle="Manage NCEAC accreditation readiness, SAR reports, and CQI documentation in one place"
+        breadcrumbs={[{ label: 'Admin', to: '/admin/dashboard' }, { label: 'Accreditation & Reports' }]}
+      />
+
+      <div className="flex flex-wrap gap-2">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setTab(t.id)}
+            className={`tab-pill ${tab === t.id ? 'tab-pill-active' : 'tab-pill-idle'}`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'accreditation' && <NceacAccreditationPage embedded />}
+      {tab === 'sar' && <SarReportsPage embedded />}
+      {tab === 'cqi' && <CqiDocumentationPage embedded />}
     </div>
   );
 }

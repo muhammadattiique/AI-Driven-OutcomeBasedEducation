@@ -1,13 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { Sidebar } from '@/components/navigation/Sidebar';
 import { Topbar } from '@/components/navigation/Topbar';
 import { CommandPalette } from '@/components/navigation/CommandPalette';
+import { useAuth } from '@/context/AuthContext';
+import { getRoleAccent } from '@/constants';
 
 export function DashboardLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const location = useLocation();
+  const { user } = useAuth();
+  const accent = getRoleAccent(user?.role);
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -21,12 +26,12 @@ export function DashboardLayout() {
   }, []);
 
   return (
-    <div className="relative min-h-screen flex bg-[#faf9ff] dark:bg-transparent">
+    <div data-role={user?.role || 'ADMIN'} className="relative min-h-screen flex bg-[#faf9ff] dark:bg-transparent">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        <div className="absolute -left-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-violet-400/20 dark:bg-violet-500/20 blur-3xl animate-aurora-drift" />
-        <div className="absolute -right-32 top-8 h-[28rem] w-[28rem] rounded-full bg-cyan-300/20 dark:bg-cyan-400/15 blur-3xl animate-aurora-drift" style={{ animationDelay: '-6s' }} />
+        <div className={`absolute -left-40 -top-40 h-[34rem] w-[34rem] rounded-full ${accent.pageGlowA} blur-3xl animate-aurora-drift`} />
+        <div className={`absolute -right-32 top-8 h-[28rem] w-[28rem] rounded-full ${accent.pageGlowB} blur-3xl animate-aurora-drift`} style={{ animationDelay: '-6s' }} />
         <div className="absolute bottom-[-6rem] left-1/3 h-[26rem] w-[32rem] rounded-full bg-emerald-300/15 dark:bg-emerald-400/10 blur-3xl animate-aurora-drift" style={{ animationDelay: '-11s' }} />
-        <div className="absolute top-1/3 right-1/4 h-[18rem] w-[18rem] rounded-full bg-fuchsia-300/10 dark:bg-fuchsia-500/10 blur-3xl animate-aurora-drift" style={{ animationDelay: '-14s' }} />
+        <div className="absolute top-1/3 right-1/4 h-[18rem] w-[18rem] rounded-full bg-amber-200/10 dark:bg-amber-500/10 blur-3xl animate-aurora-drift" style={{ animationDelay: '-14s' }} />
         <div className="absolute inset-0 bg-app-grid opacity-70 dark:opacity-50" />
       </div>
 
@@ -44,7 +49,9 @@ export function DashboardLayout() {
         />
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto">
-          <Outlet />
+          <div key={location.pathname} className="page-enter">
+            <Outlet />
+          </div>
         </main>
 
         <footer className="border-t border-slate-200/60 dark:border-white/10 bg-white/40 dark:bg-transparent backdrop-blur-sm px-6 py-4 text-xs text-slate-500 dark:text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2">

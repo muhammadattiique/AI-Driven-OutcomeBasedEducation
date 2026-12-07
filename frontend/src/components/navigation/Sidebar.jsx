@@ -13,10 +13,6 @@ import {
   AlertTriangle,
   ShieldCheck,
   FileText,
-  RefreshCw,
-  Bell,
-  History,
-  Settings,
   FileSearch,
   ClipboardList,
   PenSquare,
@@ -26,8 +22,6 @@ import {
   Radar,
   BrainCircuit,
   Compass,
-  BookMarked,
-  UserCircle,
   Award,
   ChevronLeft,
   ChevronRight,
@@ -36,7 +30,7 @@ import {
 } from 'lucide-react';
 import { BrandLogo } from '@/components/common/BrandLogo';
 import { useAuth } from '@/context/AuthContext';
-import { ROLES, ROLE_HOME_ROUTES, ROLE_LABELS } from '@/constants';
+import { ROLES, ROLE_HOME_ROUTES, ROLE_LABELS, getRoleAccent } from '@/constants';
 import { cn } from '@/utils/helpers';
 
 const MENU_BY_ROLE = {
@@ -45,7 +39,6 @@ const MENU_BY_ROLE = {
       group: 'Overview',
       items: [
         { label: 'Dashboard', to: '/admin/dashboard', icon: LayoutDashboard },
-        { label: 'Attainment Analytics', to: '/admin/analytics', icon: BarChart3 },
         { label: 'At-Risk Students', to: '/admin/at-risk-students', icon: AlertTriangle },
       ],
     },
@@ -64,23 +57,13 @@ const MENU_BY_ROLE = {
         { label: 'CLO Management', to: '/admin/clos', icon: Target },
         { label: 'PLO Management', to: '/admin/plos', icon: Award },
         { label: 'CLO/PLO Mapping', to: '/admin/mappings', icon: Network },
-        { label: 'Faculty', to: '/admin/faculty', icon: Users },
-        { label: 'Students', to: '/admin/students', icon: GraduationCap },
+        { label: 'Users', to: '/admin/users', icon: Users },
       ],
     },
     {
       group: 'NCEAC & Governance',
       items: [
-        { label: 'NCEAC Accreditation', to: '/admin/accreditation', icon: ShieldCheck },
-        { label: 'SAR Reports', to: '/admin/sar-reports', icon: FileText },
-        { label: 'CQI Documentation', to: '/admin/cqi', icon: RefreshCw },
-      ],
-    },
-    {
-      group: 'System',
-      items: [
-        { label: 'Notifications', to: '/admin/notifications', icon: Bell },
-        { label: 'Settings', to: '/admin/settings', icon: Settings },
+        { label: 'Accreditation & Reports', to: '/admin/accreditation-reports', icon: ShieldCheck },
       ],
     },
   ],
@@ -90,14 +73,13 @@ const MENU_BY_ROLE = {
       items: [
         { label: 'Dashboard', to: '/instructor/dashboard', icon: LayoutDashboard },
         { label: 'My Courses', to: '/instructor/courses', icon: BookOpen },
-        { label: 'Course Details', to: '/instructor/courses/CRS-601', icon: BookMarked },
       ],
     },
     {
       group: 'OBE & Assessments',
       items: [
         { label: 'Syllabus Parser', to: '/instructor/syllabus-parser', icon: FileSearch },
-        { label: 'CLO Management', to: '/instructor/clos', icon: Target },
+        { label: 'Course CLOs', to: '/instructor/clos', icon: Target },
         { label: 'Assessment Blueprint', to: '/instructor/blueprints', icon: ClipboardList },
         { label: 'Assessments', to: '/instructor/assessments', icon: FileText },
         { label: 'Marks Entry', to: '/instructor/marks-entry', icon: PenSquare },
@@ -107,25 +89,14 @@ const MENU_BY_ROLE = {
     {
       group: 'Analytics & Cohorts',
       items: [
-        { label: 'CLO / PLO Analytics', to: '/instructor/analytics', icon: BarChart3 },
-        { label: 'Student Performance', to: '/instructor/students', icon: Users },
-        { label: 'At-Risk Students', to: '/instructor/at-risk', icon: AlertTriangle },
+        { label: 'Course Analytics & Students', to: '/instructor/analytics', icon: BarChart3 },
       ],
     },
     {
       group: 'AI Teaching Studio',
       items: [
         { label: 'Question Generator', to: '/instructor/ai-question-generator', icon: Sparkles },
-        { label: 'Rubric Generator', to: '/instructor/ai-rubric-generator', icon: ClipboardList },
         { label: 'AI Assistant', to: '/instructor/assistant', icon: Bot },
-      ],
-    },
-    {
-      group: 'Reports & Settings',
-      items: [
-        { label: 'Reports', to: '/instructor/reports', icon: FileText },
-        { label: 'Notifications', to: '/notifications', icon: Bell },
-        { label: 'Settings', to: '/instructor/settings', icon: Settings },
       ],
     },
   ],
@@ -135,35 +106,17 @@ const MENU_BY_ROLE = {
       items: [
         { label: 'Dashboard', to: '/student/dashboard', icon: LayoutDashboard },
         { label: 'My Courses', to: '/student/courses', icon: BookOpen },
-        { label: 'Academic Performance', to: '/student/performance', icon: BarChart3 },
-      ],
-    },
-    {
-      group: 'Outcome Mastery',
-      items: [
-        { label: 'CLO Attainment', to: '/student/clo-attainment', icon: Target },
-        { label: 'PLO Attainment', to: '/student/plo-attainment', icon: Award },
+        { label: 'My Attainment', to: '/student/attainment', icon: Target },
         { label: 'Competency Radar', to: '/student/competency-radar', icon: Radar },
-        { label: 'Assessments', to: '/student/assessments', icon: ClipboardList },
-        { label: 'Grades', to: '/student/grades', icon: Table2 },
       ],
     },
     {
-      group: 'AI Intelligence',
+      group: 'Progress & AI',
       items: [
+        { label: 'Assessments & Grades', to: '/student/assessments', icon: ClipboardList },
         { label: 'Predictive Analytics', to: '/student/predictions', icon: BrainCircuit },
-        { label: 'Recommendations', to: '/student/recommendations', icon: Sparkles },
-        { label: 'Remedial Learning', to: '/student/remedial-learning', icon: Compass },
+        { label: 'AI Study Plan', to: '/student/study-plan', icon: Compass },
         { label: 'AI Tutor', to: '/student/ai-tutor', icon: Bot },
-      ],
-    },
-    {
-      group: 'Account',
-      items: [
-        { label: 'Learning History', to: '/student/history', icon: History },
-        { label: 'Notifications', to: '/student/notifications', icon: Bell },
-        { label: 'Profile', to: '/student/profile', icon: UserCircle },
-        { label: 'Settings', to: '/student/settings', icon: Settings },
       ],
     },
   ],
@@ -175,6 +128,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
   const location = useLocation();
   const role = user?.role || ROLES.ADMIN;
   const groups = MENU_BY_ROLE[role] || MENU_BY_ROLE[ROLES.ADMIN];
+  const accent = getRoleAccent(role);
   const [closedGroups, setClosedGroups] = useState({});
 
   const toggleGroup = (name) => {
@@ -195,7 +149,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
           type="button"
           onClick={onToggleCollapse}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="hidden lg:inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-violet-50 dark:hover:bg-violet-500/10 hover:text-violet-600 dark:hover:text-violet-300 transition-colors"
+          className={`hidden lg:inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-white/[0.06] ${accent.textHover} transition-colors`}
         >
           {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
         </button>
@@ -203,7 +157,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
           type="button"
           onClick={onCloseMobile}
           aria-label="Close navigation menu"
-          className="lg:hidden inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-violet-50 dark:hover:bg-violet-500/10"
+          className={`lg:hidden inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-white/[0.06] ${accent.textHover}`}
         >
           <X className="h-4 w-4" />
         </button>
@@ -218,7 +172,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
                 <button
                   type="button"
                   onClick={() => toggleGroup(grp.group)}
-                  className="w-full flex items-center justify-between px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500 hover:text-violet-600 dark:hover:text-violet-300 transition-colors"
+                  className={`w-full flex items-center justify-between px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500 ${accent.textHover} transition-colors`}
                 >
                   <span>{grp.group}</span>
                   <ChevronDown className={cn('h-3 w-3 transition-transform', isClosed && '-rotate-90')} />
@@ -229,25 +183,27 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
                 <div className="space-y-1">
                   {grp.items.map((item) => {
                     const Icon = item.icon;
-                    const active = location.pathname === item.to;
+                    const active =
+                      location.pathname === item.to ||
+                      (item.to !== '/' && location.pathname.startsWith(`${item.to}/`));
                     return (
                       <NavLink
                         key={item.to}
                         to={item.to}
                         title={collapsed ? item.label : undefined}
                         onClick={() => onCloseMobile?.()}
-                        className={cn(
- 'group relative flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-semibold transition-all duration-200',
+                                                className={cn(
+                          'group relative flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-semibold transition-all duration-200',
                           collapsed && 'justify-center px-2',
                           active
-                            ? 'bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 text-white shadow-lg shadow-violet-600/30'
-                            : 'text-slate-600 dark:text-slate-300 hover:bg-violet-50/80 dark:hover:bg-white/[0.05] hover:text-violet-700 dark:hover:text-white'
+                            ? `bg-gradient-to-r ${accent.gradient} text-white shadow-lg ${accent.shadow} ring-1 ring-white/10`
+                            : `text-slate-600 dark:text-slate-300 hover:bg-gradient-to-r ${accent.hoverSoft} hover:text-slate-900 dark:hover:text-white hover:translate-x-0.5`
                         )}
                       >
                         {active && !collapsed && (
                           <span aria-hidden="true" className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-1 rounded-r-full bg-white/80" />
                         )}
-                        <Icon className={cn('h-4 w-4 shrink-0 transition-colors', active ? 'text-white' : 'text-slate-400 group-hover:text-violet-500 dark:group-hover:text-violet-300')} />
+                        <Icon className={cn('h-4 w-4 shrink-0 transition-colors', active ? 'text-white' : `text-slate-400 ${accent.iconHover}`)} />
                         {!collapsed && <span className="truncate">{item.label}</span>}
                       </NavLink>
                     );
@@ -261,32 +217,36 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
 
       <div className="border-t border-slate-100 dark:border-white/10 p-3">
         {!collapsed ? (
-          <div className="relative overflow-hidden rounded-2xl border border-violet-200/70 dark:border-violet-400/20 bg-gradient-to-br from-violet-50 via-white to-cyan-50 dark:from-violet-500/10 dark:via-transparent dark:to-cyan-500/10 p-3">
+          <div className={`relative overflow-hidden rounded-2xl border ${accent.border} bg-gradient-to-br ${accent.gradientSoft} p-3`}>
             <div className="flex items-center gap-1.5 mb-2">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 animate-ping opacity-70" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
               </span>
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-violet-700 dark:text-violet-300">
+              <p className={`text-[10px] font-bold uppercase tracking-[0.16em] ${accent.text}`}>
                 Workspace
               </p>
             </div>
             <div className="grid grid-cols-3 gap-1">
-              {Object.values(ROLES).map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  onClick={() => handleRoleSwitch(r)}
-                  className={cn(
- 'rounded-lg py-1.5 text-[10px] font-bold transition-all',
-                    role === r
-                      ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-600/25'
-                      : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-white/10'
-                  )}
-                >
-                  {r === ROLES.ADMIN ? 'Admin' : r === ROLES.INSTRUCTOR ? 'Faculty' : 'Student'}
-                </button>
-              ))}
+              {Object.values(ROLES).map((r) => {
+                const ra = getRoleAccent(r);
+                const isActive = role === r;
+                return (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => handleRoleSwitch(r)}
+                    className={cn(
+                      'rounded-lg py-1.5 text-[10px] font-bold transition-all',
+                      isActive
+                        ? `bg-gradient-to-r ${ra.gradient} text-white shadow-md ${ra.shadow}`
+                        : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-white/10'
+                    )}
+                  >
+                    {r === ROLES.ADMIN ? 'Admin' : r === ROLES.INSTRUCTOR ? 'Faculty' : 'Student'}
+                  </button>
+                );
+              })}
             </div>
           </div>
         ) : (
@@ -294,7 +254,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
             type="button"
             onClick={onToggleCollapse}
             title={`Role: ${ROLE_LABELS[role]} (Expand to switch)`}
-            className="w-full flex justify-center rounded-xl py-2 text-xs font-extrabold bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-600/30"
+            className={`w-full flex justify-center rounded-xl py-2 text-xs font-extrabold bg-gradient-to-br ${accent.gradient} text-white shadow-md ${accent.shadow}`}
           >
             {role[0]}
           </button>

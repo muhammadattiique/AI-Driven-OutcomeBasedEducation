@@ -1,6 +1,7 @@
 import React from 'react';
 import { TrendingUp, TrendingDown } from 'lucide-react';
 import { cn } from '@/utils/helpers';
+import { AnimatedNumber } from '@/components/ui/AnimatedNumber';
 
 const ACCENTS = {
   indigo: {
@@ -81,7 +82,7 @@ export function StatCard({ title, value, subtitle, icon: Icon, trend, trendUp = 
             {title}
           </p>
           <p className="mt-2 font-display text-[2rem] leading-none font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums">
-            {value}
+            <AnimatedNumber value={value} />
           </p>
         </div>
         {Icon && (

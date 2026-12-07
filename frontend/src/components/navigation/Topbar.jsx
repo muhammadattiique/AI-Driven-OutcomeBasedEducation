@@ -16,7 +16,7 @@ import { ThemeSwitcher } from '@/components/common/ThemeSwitcher';
 import { NotificationPanel } from '@/components/navigation/NotificationPanel';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
-import { ROLE_LABELS, THEME_MODES } from '@/constants';
+import { ROLE_LABELS, THEME_MODES, getRoleAccent } from '@/constants';
 import { getInitials } from '@/utils/helpers';
 
 export function Topbar({ onOpenMobileMenu, onOpenCommandPalette }) {
@@ -26,6 +26,7 @@ export function Topbar({ onOpenMobileMenu, onOpenCommandPalette }) {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
+  const accent = getRoleAccent(user?.role);
 
   useEffect(() => {
     const onOutside = (e) => {
@@ -38,7 +39,8 @@ export function Topbar({ onOpenMobileMenu, onOpenCommandPalette }) {
   const segments = location.pathname.split('/').filter(Boolean);
 
   return (
-    <header className="sticky top-0 z-20 h-16 border-b border-slate-200/70 dark:border-white/10 bg-white/70 dark:bg-[#070D1C]/75 backdrop-blur-2xl px-4 sm:px-6 flex items-center justify-between gap-3">
+    <header className="sticky top-0 z-20 h-16 border-b border-slate-200/70 dark:border-white/10 bg-white/75 dark:bg-[#070D1C]/80 backdrop-blur-2xl px-4 sm:px-6 flex items-center justify-between gap-3">
+      <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${accent.bar} opacity-90`} />
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
@@ -71,9 +73,9 @@ export function Topbar({ onOpenMobileMenu, onOpenCommandPalette }) {
         <button
           type="button"
           onClick={onOpenCommandPalette}
-          className="group inline-flex items-center gap-2 rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] px-3 py-2 text-xs text-slate-500 dark:text-slate-400 hover:border-violet-300 dark:hover:border-violet-400/40 hover:bg-violet-50/70 dark:hover:bg-violet-500/10 hover:shadow-sm transition-all"
+          className={`group inline-flex items-center gap-2 rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-white/[0.04] px-3 py-2 text-xs text-slate-500 dark:text-slate-400 ${accent.borderHover} hover:bg-white dark:hover:bg-white/[0.07] hover:shadow-sm transition-all`}
         >
-          <Search className="h-3.5 w-3.5 text-violet-500/70 group-hover:text-violet-600 transition-colors" />
+          <Search className={`h-3.5 w-3.5 ${accent.text} opacity-70 group-hover:opacity-100 transition-colors`} />
           <span className="hidden md:inline">Search courses, people, outcomes...</span>
           <kbd className="hidden sm:inline-flex items-center rounded-md border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#0A1224] px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
             Ctrl K
@@ -82,6 +84,20 @@ export function Topbar({ onOpenMobileMenu, onOpenCommandPalette }) {
 
         <ThemeSwitcher />
         <NotificationPanel />
+        <Link
+          to="/settings"
+          aria-label="Settings"
+          className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/70 dark:bg-white/[0.04] text-slate-500 dark:text-slate-300 ${accent.borderHover} ${accent.textHover} hover:-translate-y-0.5 hover:shadow-sm transition-all`}
+        >
+          <Settings className="h-4 w-4" />
+        </Link>
+        <Link
+          to="/profile"
+          aria-label="Profile"
+          className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/70 dark:bg-white/[0.04] text-slate-500 dark:text-slate-300 ${accent.borderHover} ${accent.textHover} hover:-translate-y-0.5 hover:shadow-sm transition-all`}
+        >
+          <User className="h-4 w-4" />
+        </Link>
 
         <div className="relative" ref={menuRef}>
           <button
@@ -89,9 +105,9 @@ export function Topbar({ onOpenMobileMenu, onOpenCommandPalette }) {
             onClick={() => setMenuOpen((o) => !o)}
             aria-expanded={menuOpen}
             aria-label="User profile menu"
-            className="flex items-center gap-2.5 rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/70 dark:bg-white/[0.04] pl-1.5 pr-2.5 py-1 hover:border-violet-300 dark:hover:border-violet-400/40 transition-all"
+            className={`flex items-center gap-2.5 rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/70 dark:bg-white/[0.04] pl-1.5 pr-2.5 py-1 ${accent.borderHover} transition-all`}
           >
-            <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-violet-600 via-indigo-600 to-cyan-500 text-white text-xs font-bold flex items-center justify-center shadow-md shadow-violet-600/30">
+            <div className={`h-7 w-7 rounded-lg bg-gradient-to-br ${accent.gradient} text-white text-xs font-bold flex items-center justify-center shadow-md ${accent.shadow}`}>
               {getInitials(user?.name)}
             </div>
             <div className="hidden md:block text-left leading-tight">
@@ -114,7 +130,7 @@ export function Topbar({ onOpenMobileMenu, onOpenCommandPalette }) {
               <Link
                 to="/profile"
                 onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-violet-50 dark:hover:bg-violet-500/10 hover:text-violet-700 dark:hover:text-violet-200 transition-colors"
+                className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 ${accent.hoverSoft} hover:bg-transparent ${accent.textHover} transition-colors`}
               >
                 <User className="h-3.5 w-3.5" />
                 My Profile
@@ -122,7 +138,7 @@ export function Topbar({ onOpenMobileMenu, onOpenCommandPalette }) {
               <Link
                 to="/settings/appearance"
                 onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-violet-50 dark:hover:bg-violet-500/10 hover:text-violet-700 dark:hover:text-violet-200 transition-colors"
+                className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 ${accent.hoverSoft} hover:bg-transparent ${accent.textHover} transition-colors`}
               >
                 <Settings className="h-3.5 w-3.5" />
                 Settings & Preferences
@@ -130,7 +146,7 @@ export function Topbar({ onOpenMobileMenu, onOpenCommandPalette }) {
               <Link
                 to="/help"
                 onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-violet-50 dark:hover:bg-violet-500/10 hover:text-violet-700 dark:hover:text-violet-200 transition-colors"
+                className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 ${accent.hoverSoft} hover:bg-transparent ${accent.textHover} transition-colors`}
               >
                 <HelpCircle className="h-3.5 w-3.5" />
                 Help Center
@@ -152,7 +168,7 @@ export function Topbar({ onOpenMobileMenu, onOpenCommandPalette }) {
                         onClick={() => setTheme(opt.id)}
                         className={`flex items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] font-medium transition-colors ${
                           theme === opt.id
-                            ? 'bg-violet-50 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300 ring-1 ring-violet-200 dark:ring-violet-400/20'
+                            ? `${accent.softBg} ${accent.text} ring-1 ${accent.ring}`
                             : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.06]'
                         }`}
                       >

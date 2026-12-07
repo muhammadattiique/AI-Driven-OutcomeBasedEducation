@@ -24,13 +24,9 @@ import { DepartmentsPage } from '@/pages/admin/DepartmentsPage';
 import { ProgramsPage } from '@/pages/admin/ProgramsPage';
 import { CoursesPage } from '@/pages/admin/CoursesPage';
 import { AdminClosPage, AdminPlosPage, AdminMappingsPage } from '@/pages/admin/OutcomeManagementPages';
-import { AdminFacultyPage, AdminStudentsPage, AdminSemestersPage } from '@/pages/admin/PeopleSemestersPages';
-import { AdminAnalyticsPage, AdminAtRiskPage } from '@/pages/admin/AnalyticsRiskPages';
-import {
-  NceacAccreditationPage,
-  SarReportsPage,
-  CqiDocumentationPage,
-} from '@/pages/admin/AccreditationPages';
+import { AdminUsersPage, AdminSemestersPage } from '@/pages/admin/PeopleSemestersPages';
+import { AdminAtRiskPage } from '@/pages/admin/AnalyticsRiskPages';
+import { AccreditationReportsPage } from '@/pages/admin/AccreditationPages';
 
 // Instructor Pages
 import { InstructorDashboard } from '@/pages/instructor/InstructorDashboard';
@@ -42,33 +38,18 @@ import {
   InstructorAssessmentsPage,
 } from '@/pages/instructor/BlueprintAndAssessmentsPages';
 import { MarksEntryPage, GradebookPage } from '@/pages/instructor/MarksAndGradebookPages';
-import {
-  InstructorAnalyticsPage,
-  InstructorStudentsPage,
-  InstructorAtRiskPage,
-  InstructorReportsPage,
-} from '@/pages/instructor/InstructorAnalyticsPages';
-import { AiQuestionGeneratorPage, AiRubricGeneratorPage } from '@/pages/instructor/AiTeachingStudioPages';
+import { InstructorAnalyticsHubPage } from '@/pages/instructor/InstructorAnalyticsPages';
+import { AiQuestionGeneratorPage } from '@/pages/instructor/AiTeachingStudioPages';
 
 // Student Pages
 import { StudentDashboard } from '@/pages/student/StudentDashboard';
 import {
   StudentCoursesPage,
-  StudentPerformancePage,
-  StudentCloAttainmentPage,
-  StudentPloAttainmentPage,
+  StudentAttainmentPage,
   CompetencyRadarPage,
 } from '@/pages/student/StudentOutcomePages';
-import {
-  StudentAssessmentsPage,
-  StudentGradesPage,
-  StudentHistoryPage,
-} from '@/pages/student/StudentAssessmentsGradesPages';
-import {
-  PredictiveAnalyticsPage,
-  AiRecommendationsPage,
-  RemedialLearningPage,
-} from '@/pages/student/StudentAiPages';
+import { StudentAssessmentsGradesPage } from '@/pages/student/StudentAssessmentsGradesPages';
+import { PredictiveAnalyticsPage, StudentStudyPlanPage } from '@/pages/student/StudentAiPages';
 
 // Shared Pages
 import { SmartChatbotPage } from '@/pages/shared/SmartChatbotPage';
@@ -114,16 +95,18 @@ export function AppRoutes() {
         <Route path="clos" element={<AdminClosPage />} />
         <Route path="plos" element={<AdminPlosPage />} />
         <Route path="mappings" element={<AdminMappingsPage />} />
-        <Route path="faculty" element={<AdminFacultyPage />} />
-        <Route path="students" element={<AdminStudentsPage />} />
+        <Route path="users" element={<AdminUsersPage />} />
+        <Route path="faculty" element={<Navigate to="/admin/users" replace />} />
+        <Route path="students" element={<Navigate to="/admin/users" replace />} />
         <Route path="semesters" element={<AdminSemestersPage />} />
-        <Route path="analytics" element={<AdminAnalyticsPage />} />
+        <Route path="analytics" element={<Navigate to="/admin/dashboard" replace />} />
         <Route path="at-risk-students" element={<AdminAtRiskPage />} />
-        <Route path="accreditation" element={<NceacAccreditationPage />} />
-        <Route path="sar-reports" element={<SarReportsPage />} />
-        <Route path="cqi" element={<CqiDocumentationPage />} />
-        <Route path="notifications" element={<NotificationsPage />} />
-        <Route path="settings" element={<SettingsPage />} />
+        <Route path="accreditation-reports" element={<AccreditationReportsPage />} />
+        <Route path="accreditation" element={<Navigate to="/admin/accreditation-reports" replace />} />
+        <Route path="sar-reports" element={<Navigate to="/admin/accreditation-reports" replace />} />
+        <Route path="cqi" element={<Navigate to="/admin/accreditation-reports" replace />} />
+        <Route path="notifications" element={<Navigate to="/notifications" replace />} />
+        <Route path="settings" element={<Navigate to="/settings" replace />} />
       </Route>
 
       {/* INSTRUCTOR PORTAL */}
@@ -145,14 +128,14 @@ export function AppRoutes() {
         <Route path="assessments" element={<InstructorAssessmentsPage />} />
         <Route path="marks-entry" element={<MarksEntryPage />} />
         <Route path="gradebook" element={<GradebookPage />} />
-        <Route path="analytics" element={<InstructorAnalyticsPage />} />
-        <Route path="students" element={<InstructorStudentsPage />} />
-        <Route path="at-risk" element={<InstructorAtRiskPage />} />
+        <Route path="analytics" element={<InstructorAnalyticsHubPage />} />
+        <Route path="students" element={<Navigate to="/instructor/analytics" replace />} />
+        <Route path="at-risk" element={<Navigate to="/instructor/analytics" replace />} />
         <Route path="ai-question-generator" element={<AiQuestionGeneratorPage />} />
-        <Route path="ai-rubric-generator" element={<AiRubricGeneratorPage />} />
+        <Route path="ai-rubric-generator" element={<Navigate to="/instructor/ai-question-generator" replace />} />
         <Route path="assistant" element={<SmartChatbotPage mode="assistant" />} />
-        <Route path="reports" element={<InstructorReportsPage />} />
-        <Route path="settings" element={<SettingsPage />} />
+        <Route path="reports" element={<Navigate to="/instructor/gradebook" replace />} />
+        <Route path="settings" element={<Navigate to="/settings" replace />} />
       </Route>
 
       {/* STUDENT PORTAL */}
@@ -167,20 +150,22 @@ export function AppRoutes() {
         <Route index element={<Navigate to="/student/dashboard" replace />} />
         <Route path="dashboard" element={<StudentDashboard />} />
         <Route path="courses" element={<StudentCoursesPage />} />
-        <Route path="performance" element={<StudentPerformancePage />} />
-        <Route path="clo-attainment" element={<StudentCloAttainmentPage />} />
-        <Route path="plo-attainment" element={<StudentPloAttainmentPage />} />
+        <Route path="attainment" element={<StudentAttainmentPage />} />
+        <Route path="performance" element={<Navigate to="/student/attainment" replace />} />
+        <Route path="clo-attainment" element={<Navigate to="/student/attainment" replace />} />
+        <Route path="plo-attainment" element={<Navigate to="/student/attainment" replace />} />
         <Route path="competency-radar" element={<CompetencyRadarPage />} />
-        <Route path="assessments" element={<StudentAssessmentsPage />} />
-        <Route path="grades" element={<StudentGradesPage />} />
+        <Route path="assessments" element={<StudentAssessmentsGradesPage />} />
+        <Route path="grades" element={<Navigate to="/student/assessments" replace />} />
         <Route path="predictions" element={<PredictiveAnalyticsPage />} />
-        <Route path="recommendations" element={<AiRecommendationsPage />} />
-        <Route path="remedial-learning" element={<RemedialLearningPage />} />
+        <Route path="study-plan" element={<StudentStudyPlanPage />} />
+        <Route path="recommendations" element={<Navigate to="/student/study-plan" replace />} />
+        <Route path="remedial-learning" element={<Navigate to="/student/study-plan" replace />} />
         <Route path="ai-tutor" element={<SmartChatbotPage mode="tutor" />} />
-        <Route path="history" element={<StudentHistoryPage />} />
-        <Route path="notifications" element={<NotificationsPage />} />
-        <Route path="profile" element={<ProfilePage />} />
-        <Route path="settings" element={<SettingsPage />} />
+        <Route path="history" element={<Navigate to="/student/dashboard" replace />} />
+        <Route path="notifications" element={<Navigate to="/notifications" replace />} />
+        <Route path="profile" element={<Navigate to="/profile" replace />} />
+        <Route path="settings" element={<Navigate to="/settings" replace />} />
       </Route>
 
       {/* SHARED AUTHENTICATED ROUTES */}
@@ -193,6 +178,7 @@ export function AppRoutes() {
       >
         <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/settings" element={<SettingsPage />} />
         <Route path="/settings/appearance" element={<SettingsPage initialTab="appearance" />} />
         <Route path="/help" element={<HelpPage />} />
       </Route>
