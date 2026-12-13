@@ -26,7 +26,7 @@ export function DashboardLayout() {
   }, []);
 
   return (
-    <div data-role={user?.role || 'ADMIN'} className="relative min-h-screen flex bg-[#faf9ff] dark:bg-transparent">
+    <div data-role={user?.role || 'ADMIN'} className="relative min-h-screen flex overflow-x-hidden bg-[#faf9ff] dark:bg-transparent">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <div className={`absolute -left-40 -top-40 h-[34rem] w-[34rem] rounded-full ${accent.pageGlowA} blur-3xl animate-aurora-drift`} />
         <div className={`absolute -right-32 top-8 h-[28rem] w-[28rem] rounded-full ${accent.pageGlowB} blur-3xl animate-aurora-drift`} style={{ animationDelay: '-6s' }} />

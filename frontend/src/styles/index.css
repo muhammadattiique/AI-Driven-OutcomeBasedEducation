@@ -400,7 +400,7 @@
 
   /* Alias so existing layout class works */
   .animate-aurora {
-    animation: aurora-drift 18s ease-in-out infinite;
+    animation: obe-aurora 18s ease-in-out infinite alternate;
   }
 
   .card-sheen {
@@ -476,20 +476,7 @@
     mix-blend-mode: screen;
   }
 
-  .bg-app-grid {
-    background-image:
-      linear-gradient(to right, rgba(100, 116, 139, 0.08) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(100, 116, 139, 0.08) 1px, transparent 1px);
-    background-size: 44px 44px;
-    mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 20%, transparent 80%);
-    -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 20%, transparent 80%);
-  }
-
-  .dark .bg-app-grid {
-    background-image:
-      linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
-  }
+  /* (duplicate bg-app-grid removed; canonical definition is inside @layer utilities) */
 
   .hairline-brand {
     height: 1px;
@@ -525,10 +512,6 @@
 
   .animate-float-fast {
     animation: obe-float 5s ease-in-out infinite;
-  }
-
-  .animate-aurora {
-    animation: obe-aurora 18s ease-in-out infinite alternate;
   }
 
   .animate-spin-slow {

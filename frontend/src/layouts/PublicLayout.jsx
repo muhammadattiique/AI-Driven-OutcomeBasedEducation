@@ -40,12 +40,12 @@ export function PublicLayout() {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-transparent">
+    <div className="min-h-screen flex flex-col overflow-x-hidden bg-transparent">
       <header className="sticky top-0 z-40 border-b border-slate-200/60 dark:border-white/10 bg-white/75 dark:bg-[#060B18]/80 backdrop-blur-2xl supports-[backdrop-filter]:bg-white/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <BrandLogo to="/" showTagline={false} />
 
-          <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-1 rounded-full border border-slate-200/60 dark:border-white/10 bg-white/70 dark:bg-white/[0.04] px-1.5 py-1 backdrop-blur-md shadow-soft">
+          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1 rounded-full border border-slate-200/60 dark:border-white/10 bg-white/70 dark:bg-white/[0.04] px-1.5 py-1 backdrop-blur-md shadow-soft">
             {NAV_LINKS.map((item) => (
               <NavLink
                 key={item.to}
@@ -77,7 +77,7 @@ export function PublicLayout() {
               type="button"
               onClick={() => setMobileMenu((o) => !o)}
               aria-label="Toggle navigation menu"
-              className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/70 dark:bg-white/[0.05] text-slate-700 dark:text-slate-200"
+              className="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/70 dark:bg-white/[0.05] text-slate-700 dark:text-slate-200"
             >
               {mobileMenu ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
