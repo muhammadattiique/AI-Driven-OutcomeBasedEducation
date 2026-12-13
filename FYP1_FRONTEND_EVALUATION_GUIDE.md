@@ -127,7 +127,7 @@ Most FYP-1 frontend rubrics reward the same things. Map each one to a specific m
 | 0:45–1:30 | Login → Instructor dashboard | Sign in, point at KPIs | Auth flow + role routing + architecture |
 | 1:30–3:30 | Instructor | CLOs → Blueprint → Marks → Analytics | The teaching loop and traceability |
 | 3:30–4:15 | AI Assistant | Click a starter chip, show citations | AI depth without overclaiming |
-| 4:15–6:00 | Admin | Dashboard → At-risk → Mapping → Accreditation → CQI | Governance and the closed loop |
+| 4:15–6:00 | Admin | Dashboard → At-risk → Mapping → Accreditation → SAR preview → CQI | Governance and the closed loop |
 | 6:00–7:15 | Student | Dashboard → Attainment → Radar → Prediction → Study Plan | Empathy and personalisation |
 | 7:15–8:00 | Anywhere | Ctrl+K, dark mode flash, close | Craft + roadmap |
 
@@ -213,25 +213,29 @@ Most FYP-1 frontend rubrics reward the same things. Map each one to a specific m
 
 **Do:** Workspace switcher → **Admin**. You land on `/admin/dashboard`.
 
-**4a. Dashboard (20 s).**
+**4a. Dashboard (10 s).**
 
-> "The HOD sees the institution rollup: **75.4% CLO, 74.2% PLO, 84% SAR readiness**, plus pending governance tasks and recent faculty activity."
+> "The HOD sees the institution rollup — **75.4% CLO, 74.2% PLO, 84% SAR readiness** — plus governance tasks and faculty activity."
 
-**4b. At-Risk Students (30 s).** Sidebar → **At-Risk Students**.
+**4b. At-Risk Students (20 s).** Sidebar → **At-Risk Students**.
 
-> "The model flags **Zainab Tariq Qureshi** at high risk with 86% confidence, and **Ali Hassan Kiyani** at 91%. More important than the flag is the last column: the weak CLOs and a **suggested intervention**. Detection without a prescription is just a red badge."
+> "**Zainab Tariq Qureshi** is flagged high risk at 86% confidence, **Ali Hassan Kiyani** at 91%. The last column matters more than the flag: the weak CLOs and a **suggested intervention**. Detection without a prescription is just a red badge."
 
-**4c. CLO/PLO Mapping (30 s).** Sidebar → **CLO/PLO Mapping**.
+**4c. CLO/PLO Mapping (20 s).** Sidebar → **CLO/PLO Mapping**.
 
-> "Curriculum coverage is a graph problem: 10 active links across 7 CLOs and 8 PLOs, with 2 gaps. You can click a node to highlight weighted links, cycle a weight 1–3, or switch to the editable matrix. The 3D view is explorable, but it has a **2D fallback** for weak GPUs or projectors."
+> "Coverage is a graph problem: 10 active links across 7 CLOs and 8 PLOs, with 2 gaps. Click a node to trace weighted links, cycle a weight, or edit the matrix. There is a **2D fallback** for weak GPUs or projectors."
 
-**4d. Accreditation & Reports (30 s).** Sidebar → **Accreditation & Reports**.
+**4d. Accreditation (15 s).** Sidebar → **Accreditation & Reports**.
 
-> "Six NCEAC criteria with evidence counts and compliance progress. Criterion 4 — the CQI loop — is at **68%, Action Needed**, and that is exactly where our CLO-3 gap belongs."
+> "Six NCEAC criteria with evidence counts and compliance progress. Criterion 4 — the CQI loop — is at **68%, Action Needed**, exactly where our CLO-3 gap belongs."
 
-**4e. CQI (25 s).** Click the **CQI Documentation** tab → **New CQI Objective** → complete the form (objective, owner, target date, action plan) → **Save CQI Item**.
+**4e. SAR preview (20 s).** **SAR Reports** tab → pick **BS-SE** → **Generate SAR Preview**.
 
-> "An improvement objective with an owner, a target date, and progress. This is the 'act' step: the gap is detected, assigned, and tracked. In FYP-2 this writes to the backend and feeds the SAR evidence pack."
+> "Generate compiles the live snapshot: **84% cycle readiness**, 3 of 6 criteria ready, **122 evidence files**, 7 open artifacts. Criterion 4 is weak because CS-601 CLO-3 is at **64.2% against 65%**, and the preview links that gap to the CQI plan, owner, and target date. Export is deliberately disabled — signed evidence storage and PDF/DOCX rendering are FYP-2."
+
+**4f. CQI (20 s).** Click the **CQI Documentation** tab → **New CQI Objective** → complete the form → **Save CQI Item**.
+
+> "An improvement objective with an owner, target date, and progress. This is the 'act' step: gap detected, assigned, tracked. In FYP-2 this writes to the backend and feeds the SAR evidence pack."
 
 **Close the beat:**
 
